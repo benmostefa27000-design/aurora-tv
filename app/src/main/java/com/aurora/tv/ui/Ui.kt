@@ -150,7 +150,14 @@ fun LumoButton(
 @Composable
 fun Chip(text: String, selected: Boolean, requester: FocusRequester? = null, onClick: () -> Unit) {
     FocusBox(shape = RoundedCornerShape(50), scale = 1.05f, requester = requester, onClick = onClick) { _ ->
-        Box(
+        if (C.aurora) Box(
+            Modifier
+                .background(if (selected) androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(C.AuA, C.AuB)) else androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0x1FFFFFFF), Color(0x1FFFFFFF))), RoundedCornerShape(50))
+                .border(1.dp, if (selected) Color.Transparent else Color(0x38FFFFFF), RoundedCornerShape(50))
+                .padding(horizontal = 16.dp, vertical = 9.dp)
+        ) {
+            Text(text, color = if (selected) Color(0xFF1A0A05) else Color(0xFFF5F2EC), fontSize = 14.sp, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium, maxLines = 1)
+        } else Box(
             Modifier
                 .background(if (selected) Color.White else Color.Transparent)
                 .border(1.dp, if (selected) Color.White else Color(0xFF3A3A3A), RoundedCornerShape(50))

@@ -182,7 +182,7 @@ fun MainScreen(m: AppModel) {
             PhoneLandscapeTopBar(m)
             Box(Modifier.weight(1f)) { TabContent(m) }
         }
-    } else if (C.aurora && m.tab == Tab.Home) {
+    } else if (C.aurora) {
         // Aurora, accueil « Immersion » : l'affiche prend tout l'écran, la barre du bas flotte par-dessus
         Box(Modifier.fillMaxSize()) {
             TabContent(m)

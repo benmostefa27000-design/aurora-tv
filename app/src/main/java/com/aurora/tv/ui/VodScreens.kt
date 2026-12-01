@@ -49,7 +49,8 @@ fun VodBrowser(m: AppModel, series: Boolean) {
     var sel by remember(kind) { mutableStateOf(m.lastCat[kind]?.takeIf { id -> cats.any { it.id == id } } ?: cats.firstOrNull()?.id ?: "") }
     if (cats.isNotEmpty() && cats.none { it.id == sel }) sel = cats.first().id
     LaunchedEffect(sel) { m.lastCat[kind] = sel }
-    val cardW = if (m.isTv) 140.dp else 108.dp
+    val cardW = if (m.isTv) 140.dp else 112.dp
+    val gridPad = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = if (m.isTv) 12.dp else 110.dp)
 
     // TV : en-tête « cinéma » qui suit l'affiche sélectionnée (nom, image, note)
     // (lu uniquement dans VodHeader : bouger la sélection ne redessine que l'en-tête, pas toute la grille)
@@ -65,8 +66,12 @@ fun VodBrowser(m: AppModel, series: Boolean) {
             }
             LaunchedEffect(list) { if (m.isTv && hdr == null) list.firstOrNull()?.let { hdr = Triple(it.name, it.cover, it.rating) } }
             val gs = rememberSavedGrid(m, "series|$sel")
-            LazyVerticalGrid(GridCells.Adaptive(cardW), mod, state = gs, contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(list, key = { it.id }) { s ->
+            LazyVerticalGrid(GridCells.Adaptive(cardW), mod, state = gs, contentPadding = gridPad, horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                val rest = if (!m.isTv && list.size > 1) list.drop(1) else list
+                if (!m.isTv && list.isNotEmpty()) item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
+                    val f = list.first(); AuroraFeatured(f.name, f.cover, "tv", f.rating) { m.go(Screen.SeriesDetail(f)) }
+                }
+                items(rest, key = { it.id }) { s ->
                     Box(Modifier.onFocusChanged { if (it.hasFocus) hdr = Triple(s.name, s.cover, s.rating) }) {
                         PosterCard(s.name, s.cover, cardW, badge = if (s.id in m.newEpisodes) "NOUVEAU" else null, kind = "tv") { m.go(Screen.SeriesDetail(s)) }
                     }
@@ -87,8 +92,12 @@ fun VodBrowser(m: AppModel, series: Boolean) {
             }
             LaunchedEffect(list) { if (m.isTv && hdr == null) list.firstOrNull()?.let { hdr = Triple(it.name, it.icon, it.rating) } }
             val gs = rememberSavedGrid(m, "vod|$sel")
-            LazyVerticalGrid(GridCells.Adaptive(cardW), mod, state = gs, contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(list, key = { it.id }) { v ->
+            LazyVerticalGrid(GridCells.Adaptive(cardW), mod, state = gs, contentPadding = gridPad, horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                val rest = if (!m.isTv && list.size > 1) list.drop(1) else list
+                if (!m.isTv && list.isNotEmpty()) item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
+                    val f = list.first(); AuroraFeatured(f.name, f.icon, "movie", f.rating) { m.go(Screen.MovieDetail(f)) }
+                }
+                items(rest, key = { it.id }) { v ->
                     Box(Modifier.onFocusChanged { if (it.hasFocus) hdr = Triple(v.name, v.icon, v.rating) }) {
                         PosterCard(v.name, v.icon, cardW, kind = "movie") { m.go(Screen.MovieDetail(v)) }
                     }
@@ -132,12 +141,13 @@ fun VodBrowser(m: AppModel, series: Boolean) {
             content(Modifier.weight(1f).fillMaxHeight())
         }
     } else {
-        // Téléphone : les catégories en bas, près du pouce
+        // Téléphone (Aurora) : gros titre, interrupteur Films/Séries, catégories en pilules, puis « à la une » + affiches
         Column(Modifier.fillMaxSize()) {
-            content(Modifier.weight(1f))
-            LazyRow(Modifier.fillMaxWidth().background(Color(0xFF0E0E0E)), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            AuroraPageHeader(m, if (series) "Séries" else "Films", browse = true)
+            LazyRow(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(cats, key = { it.id }) { c -> Chip(c.name, sel == c.id) { sel = c.id } }
             }
+            content(Modifier.weight(1f))
         }
     }
 }
@@ -185,11 +195,14 @@ fun MyListScreen(m: AppModel) {
     val favS = run { m.store.version; m.store.favs(m.pid, "series") }
     val vods = m.vods.filter { it.id in favV }
     val series = m.series.filter { it.id in favS }
-    val cardW = if (m.isTv) 140.dp else 108.dp
-    if (vods.isEmpty() && series.isEmpty()) { Empty("Ta liste est vide. Ajoute des films et des séries avec le bouton « Ma liste ».") ; return }
-    LazyVerticalGrid(GridCells.Adaptive(cardW), Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = LocalPad.current, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val cardW = if (m.isTv) 140.dp else 112.dp
+    Column(Modifier.fillMaxSize()) {
+    if (!m.isTv) AuroraPageHeader(m, "Ma liste", sub = "${vods.size + series.size} titres")
+    if (vods.isEmpty() && series.isEmpty()) { Empty("Ta liste est vide. Ajoute des films et des séries avec le bouton « Ma liste ».") ; return@Column }
+    LazyVerticalGrid(GridCells.Adaptive(cardW), Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(start = LocalPad.current, end = LocalPad.current, top = 8.dp, bottom = if (m.isTv) 12.dp else 110.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         items(vods, key = { "v" + it.id }) { v -> PosterCard(v.name, v.icon, cardW, badge = "FILM", kind = "movie") { m.go(Screen.MovieDetail(v)) } }
         items(series, key = { "s" + it.id }) { s -> PosterCard(s.name, s.cover, cardW, badge = if (s.id in m.newEpisodes) "NOUVEAU" else "SÉRIE", kind = "tv") { m.go(Screen.SeriesDetail(s)) } }
+    }
     }
 }
 

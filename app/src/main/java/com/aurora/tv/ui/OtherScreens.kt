@@ -137,8 +137,8 @@ fun SettingsScreen(m: AppModel) {
     val scope = rememberCoroutineScope()
     val pad = if (m.isTv) 48.dp else 16.dp
     val dateFmt = remember { SimpleDateFormat("d MMMM yyyy", Locale.FRANCE) }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = pad, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        item { Text("Réglages", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp)) }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = pad, end = pad, top = 16.dp, bottom = if (m.isTv) 16.dp else 110.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item { Text("Réglages", color = Color.White, fontSize = if (m.isTv) 26.sp else 36.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp)) }
         item { SettingRow("Changer de profil", m.profile?.name + if (m.kidsMode) " · profil Enfants" else "") { m.openProfiles() } }
         if (m.kidsMode) return@LazyColumn
         item {
@@ -259,8 +259,8 @@ fun SettingsScreen(m: AppModel) {
 
 @Composable
 private fun SettingRow(title: String, sub: String?, onClick: () -> Unit) {
-    FocusBox(modifier = Modifier.fillMaxWidth().widthIn(max = 760.dp), scale = 1.02f, onClick = onClick) { f ->
-        Row(Modifier.fillMaxWidth().background(if (f) Color(0xFF2A2A2A) else C.Card).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+    FocusBox(modifier = Modifier.fillMaxWidth().widthIn(max = 760.dp), scale = 1.02f, shape = RoundedCornerShape(18.dp), onClick = onClick) { f ->
+        Row(Modifier.fillMaxWidth().background(if (f) Color(0xFF2A2A2A) else C.Card, RoundedCornerShape(18.dp)).padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 if (!sub.isNullOrBlank()) Text(sub, color = C.Dim, fontSize = 13.sp)

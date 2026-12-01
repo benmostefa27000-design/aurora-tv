@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
@@ -535,9 +536,9 @@ fun AuroraDock(m: AppModel, modifier: Modifier = Modifier) {
     ) {
         DockIcon(Icons.Default.Home, "Accueil", m.tab == com.aurora.tv.Tab.Home) { m.tab = com.aurora.tv.Tab.Home }
         DockIcon(Icons.Default.PlayArrow, "Direct", m.tab == com.aurora.tv.Tab.Live) { m.tab = com.aurora.tv.Tab.Live }
+        DockIcon(Icons.Default.Menu, "Films et séries", m.tab == com.aurora.tv.Tab.Movies || m.tab == com.aurora.tv.Tab.Series) { m.tab = com.aurora.tv.Tab.Movies }
         DockIcon(Icons.Default.Favorite, "Ma liste", m.tab == com.aurora.tv.Tab.MyList) { m.tab = com.aurora.tv.Tab.MyList }
         DockIcon(Icons.Default.Settings, "Réglages", m.tab == com.aurora.tv.Tab.Settings) { m.tab = com.aurora.tv.Tab.Settings }
-        DockIcon(Icons.Default.Person, "Profil", false) { m.openProfiles() }
     }
 }
 
