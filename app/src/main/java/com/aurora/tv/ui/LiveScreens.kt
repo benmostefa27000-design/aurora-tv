@@ -171,7 +171,7 @@ fun LiveScreen(m: AppModel) {
                 } else
                 ChannelList(m, list, Modifier.weight(1f).padding(horizontal = 12.dp))
             }
-            AuroraCatBar(Modifier.align(Alignment.BottomCenter)) {
+            AuroraCatBar(Modifier.align(Alignment.BottomCenter), onSearch = { m.go(Screen.Search) }) {
                 LazyRow(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(catItems, key = { it.first }) { (id, name) -> Chip(name, sel == id) { sel = id } }
                 }

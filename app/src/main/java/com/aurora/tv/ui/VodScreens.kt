@@ -147,7 +147,7 @@ fun VodBrowser(m: AppModel, series: Boolean) {
                 AuroraPageHeader(m, if (series) "Séries" else "Films", browse = true)
                 content(Modifier.weight(1f))
             }
-            AuroraCatBar(Modifier.align(Alignment.BottomCenter)) {
+            AuroraCatBar(Modifier.align(Alignment.BottomCenter), onSearch = { m.go(Screen.Search) }) {
                 LazyRow(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(cats, key = { it.id }) { c -> Chip(c.name, sel == c.id) { sel = c.id } }
                 }
