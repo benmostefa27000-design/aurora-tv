@@ -79,7 +79,7 @@ fun AuroraFeatured(title: String, image: String, kind: String, rating: String, o
 @Composable
 fun AuroraCatBar(modifier: Modifier = Modifier, onSearch: (() -> Unit)? = null, content: @Composable () -> Unit) {
     Row(
-        modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xF008070D)))).padding(top = 18.dp, bottom = 92.dp, start = if (onSearch != null) 14.dp else 0.dp),
+        modifier.fillMaxWidth().background(Color(0xFF08070D)).padding(top = 10.dp, bottom = 92.dp, start = if (onSearch != null) 14.dp else 0.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (onSearch != null) Box(
