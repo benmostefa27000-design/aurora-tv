@@ -64,14 +64,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** Listes de l'accueil, calculées une fois en arrière-plan (et gardées au retour sur l'accueil). */
-private class HomeData(
+internal class HomeData(
     val src: List<Vod>, val srcSer: List<Series>, val vodOk: Set<String>, val serOk: Set<String>,
     val vods: List<Vod>, val recentVods: List<Vod>, val recentSeries: List<Series>,
     val vodsById: Map<String, Vod>, val seriesById: Map<String, Series>
 )
-private var homeCache: HomeData? = null
+internal var homeCache: HomeData? = null
 
-private fun buildHome(m: AppModel, allV: List<Vod>, allS: List<Series>, vodCats: List<com.aurora.tv.data.Category>, vodOk: Set<String>, serOk: Set<String>): HomeData {
+internal fun buildHome(m: AppModel, allV: List<Vod>, allS: List<Series>, vodCats: List<com.aurora.tv.data.Category>, vodOk: Set<String>, serOk: Set<String>): HomeData {
     val vods = allV.filter { it.catId in vodOk }
     val series = allS.filter { it.catId in serOk }
     // Grande affiche et « Nouveautés » : films français en priorité
@@ -85,7 +85,7 @@ private fun buildHome(m: AppModel, allV: List<Vod>, allS: List<Series>, vodCats:
 }
 
 @Composable
-fun HomeScreen(m: AppModel) {
+fun LegacyHomeScreen(m: AppModel) {
     if (m.loading && m.vods.isEmpty() && m.series.isEmpty()) { Loading("Chargement du catalogue…"); return }
     if (m.loadError != null && m.vods.isEmpty()) {
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
@@ -693,7 +693,7 @@ private fun CineProgressCard(m: AppModel, p: Progress, vods: Map<String, Vod>, s
 /** Téléphone « Aurora » : « Reprendre » en vignettes arrondies, titre sur l'image, barre de progression dégradée. */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun AuroraProgressCard(m: AppModel, p: Progress, vods: Map<String, Vod>, series: Map<String, Series>, onAskRemove: () -> Unit) {
+internal fun AuroraProgressCard(m: AppModel, p: Progress, vods: Map<String, Vod>, series: Map<String, Series>, onAskRemove: () -> Unit) {
     val art = rememberTmdbArt(if (p.kind == "vod") "movie" else "tv", p.title)
     val img = art?.backdrop?.ifBlank { null } ?: p.img
     val open = {

@@ -187,8 +187,10 @@ fun MainScreen(m: AppModel) {
             // Accueil : l'image du film passe sous la barre du haut (plein écran) ; ailleurs, la barre est au-dessus
             if (m.tab == Tab.Home) Box(Modifier.weight(1f)) {
                 TabContent(m)
-                Box(Modifier.fillMaxWidth().height(96.dp).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xCC000000), Color(0x00000000)))))
-                PhoneTopBar(m)
+                if (!C.aurora) {
+                    Box(Modifier.fillMaxWidth().height(96.dp).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xCC000000), Color(0x00000000)))))
+                    PhoneTopBar(m)
+                }
             } else {
                 PhoneTopBar(m)
                 Box(Modifier.weight(1f)) { TabContent(m) }
@@ -414,7 +416,7 @@ private fun TvCubeTabs(m: AppModel) {
 @Composable
 private fun TabPage(m: AppModel, tab: Tab) {
     when (tab) {
-        Tab.Home -> HomeScreen(m)
+        Tab.Home -> AuroraHome(m)
         Tab.Live -> LiveScreen(m)
         Tab.Movies -> VodBrowser(m, series = false)
         Tab.Series -> VodBrowser(m, series = true)
