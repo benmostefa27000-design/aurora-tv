@@ -114,7 +114,7 @@ fun AuroraGuideScreen(m: AppModel, title: String) {
             AuroraPageHeader(m, "Guide TV", sub = "${list.size} chaînes · maintenant et ensuite")
             if (list.isEmpty()) Empty("Aucune chaîne ici. Choisis « Tout » ou une catégorie en bas.")
             androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f).padding(horizontal = 12.dp), contentPadding = PaddingValues(top = 4.dp, bottom = 170.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                androidx.compose.foundation.lazy.itemsIndexed(list, key = { _, s -> s.id }) { idx, s ->
+                itemsIndexed(list, key = { _, s -> s.id }) { idx, s ->
                     androidx.compose.runtime.LaunchedEffect(s.id) {
                         if (!epg.containsKey(s.id)) epg[s.id] = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { try { m.client?.epgWindow(s) ?: emptyList() } catch (_: Exception) { emptyList() } }
                     }
