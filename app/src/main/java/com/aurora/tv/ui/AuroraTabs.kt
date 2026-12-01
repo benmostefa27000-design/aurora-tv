@@ -69,3 +69,9 @@ fun AuroraFeatured(title: String, image: String, kind: String, rating: String, o
         }
     }
 }
+
+/** Barre de catégories en bas (au-dessus de la barre flottante), pour atteindre les pilules au pouce. */
+@Composable
+fun AuroraCatBar(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Box(modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xF008070D)))).padding(top = 18.dp, bottom = 92.dp)) { content() }
+}

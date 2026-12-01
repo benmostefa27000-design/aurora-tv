@@ -337,8 +337,9 @@ fun TitleArt(raw: String, kind: String, fontSize: androidx.compose.ui.unit.TextU
 fun CinemaTitle(raw: String, fontSize: androidx.compose.ui.unit.TextUnit, maxLines: Int = 2, center: Boolean = false) {
     val clean = com.aurora.tv.data.TmdbArt.split(raw).first.ifBlank { raw }
     Text(
-        clean.uppercase(), color = Color.White, fontSize = fontSize, fontWeight = FontWeight.Normal,
-        letterSpacing = (fontSize.value * 0.16f).sp, lineHeight = (fontSize.value * 1.15f).sp,
+        if (C.aurora) clean else clean.uppercase(), color = Color.White, fontSize = if (C.aurora) (fontSize.value * 1.15f).sp else fontSize,
+        fontWeight = if (C.aurora) FontWeight.ExtraBold else FontWeight.Normal,
+        letterSpacing = if (C.aurora) (-0.5).sp else (fontSize.value * 0.16f).sp, lineHeight = (fontSize.value * (if (C.aurora) 1.1f else 1.15f)).sp,
         maxLines = maxLines, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         textAlign = if (center) androidx.compose.ui.text.style.TextAlign.Center else null
     )

@@ -162,16 +162,20 @@ fun LiveScreen(m: AppModel) {
         }
     } else {
         // Téléphone (Aurora) : gros titre + tri, catégories en pilules en haut, chaînes en cartes
-        Column(Modifier.fillMaxSize()) {
-            AuroraPageHeader(m, "Direct", sub = "${list.size} chaînes", trailing = { Chip(sortLabel, false) { nextSort() } })
-            LazyRow(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(catItems, key = { it.first }) { (id, name) -> Chip(name, sel == id) { sel = id } }
+        Box(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize()) {
+                AuroraPageHeader(m, "Direct", sub = "${list.size} chaînes", trailing = { Chip(sortLabel, false) { nextSort() } })
+                if (sel == AUTO) AutoHeader(m, autos.size)
+                if (sel == AUTO && list.isEmpty()) Box(Modifier.weight(1f)) {
+                    Empty("Ajoute ici des chaînes légères (versions SD/LQ/HD plutôt que 4K) avec l'icône voiture, ou touche « Versions légères de mes favoris ». Puis exporte-les depuis Réglages → Exporter en liste M3U.")
+                } else
+                ChannelList(m, list, Modifier.weight(1f).padding(horizontal = 12.dp))
             }
-            if (sel == AUTO) AutoHeader(m, autos.size)
-            if (sel == AUTO && list.isEmpty()) Box(Modifier.weight(1f)) {
-                Empty("Ajoute ici des chaînes légères (versions SD/LQ/HD plutôt que 4K) avec l'icône voiture, ou touche « Versions légères de mes favoris ». Puis exporte-les depuis Réglages → Exporter en liste M3U.")
-            } else
-            ChannelList(m, list, Modifier.weight(1f).padding(horizontal = 12.dp))
+            AuroraCatBar(Modifier.align(Alignment.BottomCenter)) {
+                LazyRow(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(catItems, key = { it.first }) { (id, name) -> Chip(name, sel == id) { sel = id } }
+                }
+            }
         }
     }
 }
@@ -179,7 +183,7 @@ fun LiveScreen(m: AppModel) {
 @Composable
 private fun ChannelList(m: AppModel, list: List<LiveStream>, modifier: Modifier, onFocus: ((LiveStream) -> Unit)? = null) {
     if (list.isEmpty()) { Box(modifier) { Empty("Rien ici pour l'instant. Ajoute des chaînes en favori avec l'étoile, ou en restant appuyé sur une chaîne.") }; return }
-    LazyColumn(modifier.fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(top = 8.dp, bottom = if (m.isTv) 8.dp else 110.dp)) {
+    LazyColumn(modifier.fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(top = 8.dp, bottom = if (m.isTv) 8.dp else 170.dp)) {
         itemsIndexed(list, key = { _, s -> s.id }) { i, s -> ChannelRow(m, s, list, i, onFocus) }
     }
 }

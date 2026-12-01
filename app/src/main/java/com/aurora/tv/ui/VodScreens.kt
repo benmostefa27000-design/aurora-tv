@@ -50,7 +50,7 @@ fun VodBrowser(m: AppModel, series: Boolean) {
     if (cats.isNotEmpty() && cats.none { it.id == sel }) sel = cats.first().id
     LaunchedEffect(sel) { m.lastCat[kind] = sel }
     val cardW = if (m.isTv) 140.dp else 112.dp
-    val gridPad = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = if (m.isTv) 12.dp else 110.dp)
+    val gridPad = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = if (m.isTv) 12.dp else 170.dp)
 
     // TV : en-tête « cinéma » qui suit l'affiche sélectionnée (nom, image, note)
     // (lu uniquement dans VodHeader : bouger la sélection ne redessine que l'en-tête, pas toute la grille)
@@ -142,12 +142,16 @@ fun VodBrowser(m: AppModel, series: Boolean) {
         }
     } else {
         // Téléphone (Aurora) : gros titre, interrupteur Films/Séries, catégories en pilules, puis « à la une » + affiches
-        Column(Modifier.fillMaxSize()) {
-            AuroraPageHeader(m, if (series) "Séries" else "Films", browse = true)
-            LazyRow(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(cats, key = { it.id }) { c -> Chip(c.name, sel == c.id) { sel = c.id } }
+        Box(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize()) {
+                AuroraPageHeader(m, if (series) "Séries" else "Films", browse = true)
+                content(Modifier.weight(1f))
             }
-            content(Modifier.weight(1f))
+            AuroraCatBar(Modifier.align(Alignment.BottomCenter)) {
+                LazyRow(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(cats, key = { it.id }) { c -> Chip(c.name, sel == c.id) { sel = c.id } }
+                }
+            }
         }
     }
 }
