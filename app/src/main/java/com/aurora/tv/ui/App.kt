@@ -75,6 +75,7 @@ fun LumoApp(m: AppModel) {
                 is Screen.ChannelGuide -> ChannelGuideScreen(m, s.stream, s.list)
                 is Screen.Player -> PlayerScreen(m, s.item)
                 Screen.Search -> SearchScreen(m)
+                Screen.Downloads -> DownloadsScreen(m)
                 is Screen.TvGuide -> if (m.isTv) GuideGridScreen(m, s.list, s.title) else AuroraGuideScreen(m, s.title)
                 Screen.Sport -> SportScreen(m)
                 Screen.Categories -> CategoriesScreen(m)

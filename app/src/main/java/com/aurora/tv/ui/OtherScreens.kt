@@ -147,6 +147,14 @@ fun SettingsScreen(m: AppModel) {
             SettingRow("Sources", (if (cur != null) "En cours : $cur" else "Ton abonnement") + if (n > 1) " · $n sources" else " · ajouter un autre abonnement") { m.go(Screen.Sources) }
         }
         item { SettingRow("Gérer les catégories", "Tout sélectionner, supprimer, restaurer") { m.go(Screen.Categories) } }
+        if (!m.isTv) item {
+            val n = com.aurora.tv.Downloads.items.size
+            SettingRow("Téléchargements", if (n == 0) "Films et épisodes à regarder sans Internet" else "$n élément(s) · ${com.aurora.tv.Downloads.human(com.aurora.tv.Downloads.usedBytes())}") { m.go(Screen.Downloads) }
+        }
+        if (!m.isTv) item {
+            val w = run { m.store.version; m.store.dlWifiOnly }
+            SettingRow("Télécharger seulement en Wi-Fi", if (w) "Oui (ton forfait est préservé)" else "Non : aussi en 4G/5G") { m.store.dlWifiOnly = !w }
+        }
         if (false) item {
             val st = run { m.store.version; m.store.uiStyle }
             val name = when (st) { "cine" -> "Ciné noir"; "aurora" -> "Aurora"; "night" -> "Verre nuit"; "amber" -> "Verre ambré"; else -> "Classique" }

@@ -232,6 +232,8 @@ private fun AuroraHeader(m: AppModel) {
             Text(hello, color = Muted, fontSize = 14.sp)
             Text(m.profile?.name ?: "Aurora", color = Paper, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.8).sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
+        DownloadsShortcut(m)
+        Spacer(Modifier.width(8.dp))
         GlassIcon(Icons.Default.Search, "Rechercher") { m.go(Screen.Search) }
         Spacer(Modifier.width(8.dp))
         GlassIcon(Icons.Default.Settings, "Réglages") { m.tab = com.aurora.tv.Tab.Settings }
@@ -410,7 +412,7 @@ private fun TopTabs(m: AppModel, mode: Int, onMode: (Int) -> Unit) {
             TabWord("Films", false) { m.tab = com.aurora.tv.Tab.Movies }
             TabWord("Séries", false) { m.tab = com.aurora.tv.Tab.Series }
         }
-        if (mode == 0) GlassIcon(Icons.Default.Search, "Rechercher") { m.go(Screen.Search) }
+        if (mode == 0) { DownloadsShortcut(m); Spacer(Modifier.width(8.dp)); GlassIcon(Icons.Default.Search, "Rechercher") { m.go(Screen.Search) } }
     }
 }
 
